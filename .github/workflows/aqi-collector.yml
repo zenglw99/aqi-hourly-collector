@@ -26,7 +26,7 @@ jobs:
         run: pip install requests pandas
 
       - name: Run collector script
-        run: python collect_aqi.py
+        run: python aqi_collector.py
 
       - name: Commit and push data
         run: |
