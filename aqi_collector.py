@@ -26,9 +26,19 @@ data = resp.json()
 stations = data.get("Data", data) if isinstance(data, dict) else data
 
 df = pd.DataFrame(stations)
-# print(df)
+# ---------- 用 TimePointStr 生成文件名 ----------
+if "TimePointStr" in df.columns and df["TimePointStr"].notna().any():
+    timepoint = str(df["TimePointStr"].dropna().iloc[0])
+else:
+    # 兜底：字段缺失时退回当前时间，并打印警告
+    timepoint = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    print(f"⚠️ 未找到 TimePointStr 字段，改用当前时间: {timepoint}")
+
+# 把 "2026-12-22 14:00:00" 这类值清理成合法文件名：只保留数字、字母、下划线、短横线
+safe_time = re.sub(r"[^0-9A-Za-z_-]", "_", timepoint)
+# 例: "2026-12-22 14:00:00" -> "2026-12-22_14_00_00"
+
 os.makedirs("data", exist_ok=True)
-timestamp = datetime.now().strftime("%Y-%m-%d_%H")
-filename = f"data/aqi_{timestamp}.csv"
+filename = f"data/aqi_{safe_time}.csv"
 df.to_csv(filename, index=False, encoding="utf-8-sig")
-print(f"已保存: {filename}")
+print(f"✅ 已保存: {filename}  (TimePointStr={timepoint})")
